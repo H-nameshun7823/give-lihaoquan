@@ -1,4 +1,4 @@
-# 🎁 给你的专属网页 —— 致敬好兄弟
+# 🎁 给李浩铨先生专属网页 —— 致敬好兄弟
 
 单文件网页，手机点开链接即用，无需任何服务器。
 
@@ -15,14 +15,14 @@
 
 ## 部署到 GitHub Pages（得到手机可开的链接）
 
-1. 打开 [github.com/new](https://github.com/new)，新建一个 **Public** 仓库，例如名字叫 `best-bro`。
+1. 打开 [github.com/new](https://github.com/new)，新建一个 **Public** 仓库，例如名字叫 `give李浩铨`。
 2. 进入仓库 → **Add file → Upload files** → 把本目录的 `index.html` 拖进去 → **Commit changes**。
 3. 仓库页 → **Settings → Pages**：
    - Source 选 **Deploy from a branch**
    - Branch 选 **main**，文件夹选 **/ (root)** → 点 **Save**
 4. 等 1 分钟左右，你的链接就是：
 
-   `https://你的GitHub用户名.github.io/best-bro/`
+   `https://你的GitHub用户名.github.io/give李浩铨/`
 
 5. 把链接发给好兄弟，手机浏览器 / 微信里点开就能玩。✅
 
