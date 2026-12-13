@@ -255,7 +255,7 @@ input[type="search"]::-webkit-search-cancel-button{
           <div class="q-text" id="q2-text"></div>
         </div>
       </div>
-      <p class="stage-tip fade" style="--i:1">先选年龄段，再选具体岁数 👇</p>
+      <p class="stage-tip fade" style="--i:1" id="q2-tip">先选年龄段，再选具体岁数 👇</p>
       <div class="q2-wrap" id="q2-wrap">
         <div class="sub" id="q2-ranges"></div>
         <div class="sub hidden out" id="q2-ages"></div>
@@ -523,7 +523,7 @@ for (var i1 = 0; i1 < q1Btns.length; i1++){
         if (rr === RANGE_INDEX){
           busy = true;
           beep(true);
-          b.classList.add("correct");
+          this.classList.add("correct");
           toast("没错，就是这个段位 😏", "ok");
           setTimeout(function(){
             rangesEl.classList.add("out");
@@ -531,7 +531,10 @@ for (var i1 = 0; i1 < q1Btns.length; i1++){
               rangesEl.classList.add("hidden");
               agesEl.classList.remove("hidden");
               $("q2-wrap").classList.add("ages-mode");
+              $("q2-tip").textContent = "接下来，选具体岁数 👇";
               busy = false;
+              // 用定时器兜底触发淡入（rAF 在部分环境下会被节流）
+              setTimeout(function(){ agesEl.classList.remove("out"); }, 60);
               requestAnimationFrame(function(){
                 requestAnimationFrame(function(){
                   agesEl.classList.remove("out");
@@ -540,7 +543,7 @@ for (var i1 = 0; i1 < q1Btns.length; i1++){
             }, 340);
           }, 560);
         } else {
-          wrongOpt(b);
+          wrongOpt(this);
         }
       };
     })(r);
@@ -555,8 +558,8 @@ for (var i1 = 0; i1 < q1Btns.length; i1++){
     (function(aa){
       ab.onclick = function(){
         if (busy) return;
-        if (aa === AGE) correctOpt(ab, "s-q3");
-        else wrongOpt(ab);
+        if (aa === AGE) correctOpt(this, "s-q3");
+        else wrongOpt(this);
       };
     })(a);
     agesEl.appendChild(ab);
@@ -651,9 +654,11 @@ $("btn-skip").onclick = function(){
 var replays = document.querySelectorAll(".replay");
 for (var i2 = 0; i2 < replays.length; i2++){
   replays[i2].onclick = function(){
-    var u = new URL(location.href);
-    u.search = ""; u.hash = "";
-    location.replace(u.toString());
+    if (location.search || location.hash){
+      location.replace(location.pathname);   // 带调试参数时先清掉再重载
+    } else {
+      location.reload();                     // 直接重载，各种手机浏览器都生效
+    }
   };
 }
 
@@ -793,6 +798,7 @@ if (DBG){
       rangesEl.classList.add("out", "hidden");
       agesEl.classList.remove("hidden", "out");
       $("q2-wrap").classList.add("ages-mode");
+      $("q2-tip").textContent = "接下来，选具体岁数 👇";
     }
   }
 }
