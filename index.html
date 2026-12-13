@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="给你的专属网页 · 致敬我好兄弟">
+<meta property="og:title" content="给你的专属网页 · 致敬好兄弟">
+<meta property="og:description" content="只给那一个人看的专属网页，答对四道题才能打开祝福。">
 <title>给你的专属网页 · 致敬好兄弟</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
@@ -27,16 +29,16 @@ body{
   touch-action:manipulation;
 }
 input,textarea{user-select:text;-webkit-user-select:text;}
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
-#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;}
-.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;mix-blend-mode:screen;animation:float 18s ease-in-out infinite alternate;}
+#bg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;}
+#confetti{position:fixed;top:0;left:0;right:0;bottom:0;z-index:60;pointer-events:none;}
+.blobs{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none;}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.5;mix-blend-mode:screen;animation:float 18s ease-in-out infinite alternate;will-change:transform;}
 .b1{width:46vmax;height:46vmax;background:radial-gradient(circle,#7c6bff,transparent 65%);top:-18vmax;left:-14vmax;}
 .b2{width:40vmax;height:40vmax;background:radial-gradient(circle,#ff6ec7,transparent 65%);bottom:-16vmax;right:-12vmax;animation-delay:-6s;}
 .b3{width:34vmax;height:34vmax;background:radial-gradient(circle,#41d7ff,transparent 65%);top:38%;left:56%;opacity:.32;animation-delay:-12s;}
 @keyframes float{from{transform:translate(0,0) scale(1);}to{transform:translate(6vmax,4vmax) scale(1.15);}}
 
-.stage{position:relative;z-index:1;width:min(92vw,420px);}
+.stage{position:relative;z-index:1;width:92vw;width:min(92vw,420px);}
 .progress{display:flex;gap:6px;justify-content:center;margin-bottom:14px;transition:opacity .3s;}
 .progress i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);transition:all .35s;}
 .progress i.on{width:26px;background:linear-gradient(90deg,#8f7bff,#ff7ec7);box-shadow:0 0 14px rgba(158,124,255,.75);}
@@ -49,17 +51,19 @@ input,textarea{user-select:text;-webkit-user-select:text;}
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   box-shadow:0 24px 70px rgba(0,0,0,.5);
 }
+@supports not ((backdrop-filter:blur(18px)) or (-webkit-backdrop-filter:blur(18px))){
+  .card{background:rgba(12,15,38,.78);}
+}
 .card::before{
-  content:"";position:absolute;inset:-2px;z-index:-1;border-radius:28px;padding:2px;
-  background:conic-gradient(from var(--a,0deg),rgba(255,255,255,.35),rgba(139,114,255,.9),rgba(255,110,199,.9),rgba(65,215,255,.7),rgba(255,255,255,.35));
+  content:"";position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;z-index:-1;border-radius:28px;padding:2px;
+  background:conic-gradient(from 220deg,rgba(255,255,255,.32),rgba(139,114,255,.85),rgba(255,110,199,.85),rgba(65,215,255,.65),rgba(255,255,255,.32));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:exclude;
-  animation:spinA 9s linear infinite;
+  animation:ringPulse 5s ease-in-out infinite;
 }
-@property --a{syntax:"<angle>";initial-value:0deg;inherits:false;}
-@keyframes spinA{to{--a:360deg;}}
+@keyframes ringPulse{0%,100%{opacity:.45;}50%{opacity:.9;}}
 .card.shake{animation:shake .45s;}
 @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
 .card.rage{animation:rageShake .5s 3;}
@@ -80,7 +84,11 @@ input,textarea{user-select:text;-webkit-user-select:text;}
 .title{text-align:center;font-size:35px;font-weight:900;line-height:1.28;letter-spacing:.04em;background:linear-gradient(92deg,#ffd76f 5%,#ff8fc7 45%,#8f9dff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .sub-title{text-align:center;margin-top:12px;font-size:14px;letter-spacing:.2em;color:rgba(255,255,255,.72);}
 .note{text-align:center;margin-top:18px;font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.5);}
-.tiny{text-align:center;margin-top:12px;font-size:11.5px;color:rgba(255,255,255,.35);}
+.tiny{text-align:center;margin-top:12px;font-size:11.5px;color:rgba(255,255,255,.45);}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .title{color:#ffd76f;background:none;}
+  .h2{color:#ff8fc7;background:none;}
+}
 
 /* 对话框 */
 .bubble{display:flex;gap:10px;align-items:flex-start;}
@@ -102,7 +110,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
   transition:transform .12s,background .2s,border-color .2s;position:relative;
 }
 .opt:active{transform:scale(.95);}
-.opt.correct{background:linear-gradient(135deg,#23b26b,#17a05a);border-color:rgba(126,240,176,.8);box-shadow:0 8px 24px rgba(35,178,107,.4);animation:pop .35s;}
+.opt.correct{background:linear-gradient(135deg,#1a9a5c,#12814b);border-color:rgba(126,240,176,.8);box-shadow:0 8px 24px rgba(35,178,107,.4);animation:pop .35s;color:#eafff2;}
 .opt.correct::after{content:" ✓";}
 .opt.wrong{border-color:#ff5d7a;background:rgba(255,93,122,.16);animation:shakeX .45s;}
 @keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
@@ -124,13 +132,14 @@ input,textarea{user-select:text;-webkit-user-select:text;}
 .btn-ghost:active{transform:scale(.96);background:rgba(255,255,255,.14);}
 
 /* 第2题 两段式 */
-.q2-wrap{position:relative;min-height:300px;margin-top:18px;}
+.q2-wrap{position:relative;min-height:320px;margin-top:18px;}
+.q2-wrap.ages-mode{min-height:150px;}
 .sub{position:absolute;top:0;left:0;width:100%;transition:opacity .32s,transform .32s;}
 .sub.hidden{display:none;}
 .sub.out{opacity:0;transform:translateY(-10px) scale(.97);pointer-events:none;}
 .ranges{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .ages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
-.ages .opt{padding:13px 4px;font-size:14px;}
+.ages .opt{padding:13px 4px;font-size:13px;}
 
 /* 第3题 搜索 */
 .search-box{position:relative;margin-top:18px;}
@@ -141,10 +150,14 @@ input,textarea{user-select:text;-webkit-user-select:text;}
 }
 .search-box input:focus{border-color:rgba(143,123,255,.9);box-shadow:0 0 0 3px rgba(143,123,255,.22);}
 .search-box input::placeholder{color:rgba(255,255,255,.35);}
+input[type="search"]::-webkit-search-cancel-button{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;margin-left:4px;cursor:pointer;
+  background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="%23f2f0ff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></svg>') center/contain no-repeat;
+}
 .search-box .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.6;pointer-events:none;}
-.school-count{margin:10px 4px 6px;font-size:12px;color:rgba(255,255,255,.45);}
+.school-count{margin:10px 4px 6px;font-size:12px;color:rgba(255,255,255,.55);}
 .school-list{
-  max-height:min(38vh,270px);overflow-y:auto;border:1px solid rgba(255,255,255,.1);
+  max-height:270px;max-height:min(38vh,270px);overflow-y:auto;border:1px solid rgba(255,255,255,.1);
   border-radius:16px;background:rgba(255,255,255,.04);
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
 }
@@ -152,7 +165,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
 .school:last-child{border-bottom:none;}
 .school:active{background:rgba(255,255,255,.08);}
 .school mark{background:none;color:#7de3ff;font-weight:700;}
-.school.correct{background:linear-gradient(135deg,#23b26b,#17a05a);}
+.school.correct{background:linear-gradient(135deg,#1a9a5c,#12814b);}
 .school.wrong{background:rgba(255,93,122,.18);animation:shakeX .45s;}
 .school-empty{padding:22px 14px;text-align:center;color:rgba(255,255,255,.5);font-size:14px;}
 
@@ -177,7 +190,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
 .after.hide{opacity:0;transform:translateY(8px);pointer-events:none;}
 
 .toast{
-  position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;z-index:80;
+  position:fixed;top:16px;top:calc(env(safe-area-inset-top) + 16px);left:50%;z-index:80;
   transform:translate(-50%,-190%);background:rgba(255,70,100,.95);color:#fff;
   font-size:14.5px;font-weight:700;padding:11px 20px;border-radius:99px;
   box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
@@ -187,6 +200,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
 .toast.ok{background:linear-gradient(135deg,#22b46a,#18a35b);}
 
 .foot{margin-top:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.32);letter-spacing:.06em;}
+.opt:focus-visible,.btn-primary:focus-visible,.btn-ghost:focus-visible,.school:focus-visible{outline:2px solid #8f9dff;outline-offset:2px;}
 
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
@@ -242,7 +256,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
         </div>
       </div>
       <p class="stage-tip fade" style="--i:1">先选年龄段，再选具体岁数 👇</p>
-      <div class="q2-wrap">
+      <div class="q2-wrap" id="q2-wrap">
         <div class="sub" id="q2-ranges"></div>
         <div class="sub hidden out" id="q2-ages"></div>
       </div>
@@ -259,7 +273,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
       </div>
       <div class="search-box fade" style="--i:1">
         <span class="icon">🔍</span>
-        <input id="school-search" type="search" placeholder="搜索学校名字…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <input id="school-search" type="search" placeholder="搜索学校名字…" aria-label="搜索学校" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
       </div>
       <p class="school-count" id="school-count"></p>
       <div class="school-list fade" style="--i:2" id="school-list"></div>
@@ -275,7 +289,7 @@ input,textarea{user-select:text;-webkit-user-select:text;}
         </div>
       </div>
       <div class="opts one">
-        <button class="opt fade" style="--i:1" id="q4-yes" type="button">是！当然啦 🫶</button>
+        <button class="opt fade" style="--i:1" id="q4-yes" type="button">是！当然啦 🤝</button>
         <button class="opt fade" style="--i:2" id="q4-no" type="button">不是了 😤</button>
       </div>
     </section>
@@ -340,8 +354,10 @@ var SCHOOLS = [
 /* ==================== 可自定义区结束 ==================== */
 
 var P = new URLSearchParams(location.search);
-var SNAP = P.has("snap");          // 截图/调试模式：动画瞬时完成
-var DBG = P.get("stage");          // 调试：直接跳到某一屏
+var LOCAL = location.protocol === "file:";      // 调试参数仅在本地文件打开时生效
+var SNAP = P.has("snap") && LOCAL;              // 截图/调试模式：动画瞬时完成
+var DBG = LOCAL ? P.get("stage") : null;        // 调试：直接跳到某一屏
+var RM = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 // 自动计算年龄
 var now = new Date();
@@ -350,7 +366,7 @@ var m = now.getMonth() - BIRTH.getMonth();
 if (m < 0 || (m === 0 && now.getDate() < BIRTH.getDate())) AGE--;
 var RANGE_INDEX = Math.min(9, AGE === 0 ? 0 : Math.floor((AGE - 1) / 10));
 var RANGE_START = RANGE_INDEX * 10 + (RANGE_INDEX === 0 ? 0 : 1);
-var RANGE_END = RANGE_START + 9;
+var RANGE_END = RANGE_START + (RANGE_INDEX === 0 ? 10 : 9);
 
 function $(id){ return document.getElementById(id); }
 var card = $("card"), toastEl = $("toast"), progress = $("progress");
@@ -362,9 +378,10 @@ var PROG = { "s-q1":1, "s-q2":2, "s-q3":3, "s-q4":4 };
 /* ---------- 音效 ---------- */
 var AC = null;
 function beep(ok){
+  if (RM) return;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
+    if (AC.state === "suspended"){ try{ AC.resume().catch(function(){}); }catch(e){} }
     var t = AC.currentTime;
     if (ok){
       [[523.25,0],[659.25,.09],[783.99,.18]].forEach(function(pair){
@@ -400,7 +417,8 @@ function toast(msg, kind){
 
 /* ---------- 打字机 ---------- */
 function typeInto(el, text, done){
-  if (SNAP){
+  var seq = (el.__ttSeq = (el.__ttSeq || 0) + 1);
+  if (SNAP || RM){
     el.innerHTML = "";
     var lines = text.split("\n");
     for (var i = 0; i < lines.length; i++){
@@ -418,6 +436,7 @@ function typeInto(el, text, done){
   el.appendChild(caret);
   var parts = text.split("\n"), li = 0, ci = 0, node = null;
   function step(){
+    if (seq !== el.__ttSeq) return;
     if (li >= parts.length){ caret.remove(); if (done) done(); return; }
     if (!node){ node = document.createElement("span"); el.insertBefore(node, caret); }
     if (ci < parts[li].length){
@@ -425,8 +444,13 @@ function typeInto(el, text, done){
       setTimeout(step, 27);
     } else {
       li++; ci = 0; node = null;
-      el.insertBefore(document.createElement("br"), caret);
-      setTimeout(step, 70);
+      if (li < parts.length){
+        el.insertBefore(document.createElement("br"), caret);
+        setTimeout(step, 70);
+      } else {
+        caret.remove();
+        if (done) done();
+      }
     }
   }
   step();
@@ -506,10 +530,11 @@ for (var i1 = 0; i1 < q1Btns.length; i1++){
             setTimeout(function(){
               rangesEl.classList.add("hidden");
               agesEl.classList.remove("hidden");
+              $("q2-wrap").classList.add("ages-mode");
+              busy = false;
               requestAnimationFrame(function(){
                 requestAnimationFrame(function(){
                   agesEl.classList.remove("out");
-                  busy = false;
                 });
               });
             }, 340);
@@ -574,7 +599,10 @@ function renderSchools(){
     listEl.appendChild(b);
   });
 }
-inputEl.oninput = renderSchools;
+var composing = false;
+inputEl.addEventListener("compositionstart", function(){ composing = true; });
+inputEl.addEventListener("compositionend", function(){ composing = false; renderSchools(); });
+inputEl.oninput = function(){ if (!composing) renderSchools(); };
 renderSchools();
 
 /* ---------- 第4题 ---------- */
@@ -583,7 +611,7 @@ $("q4-yes").onclick = function(){
   busy = true;
   beep(true);
   this.classList.add("correct");
-  toast("好耶！就知道你是我兄弟 🫶", "ok");
+  toast("好耶！就知道你是我兄弟 👬", "ok");
   setTimeout(function(){
     startConfetti();
     go("s-yes");
@@ -613,8 +641,10 @@ $("q4-no").onclick = function(){
 /* ---------- 开场按钮 ---------- */
 $("btn-skip").onclick = function(){
   if (busy) return;
+  busy = true;
   beep(true);
   go("s-q1");
+  setTimeout(function(){ busy = false; }, 400);
 };
 
 /* ---------- 重玩 ---------- */
@@ -628,10 +658,12 @@ for (var i2 = 0; i2 < replays.length; i2++){
 }
 
 /* ---------- 彩带 ---------- */
-var confettiOn = false;
 function startConfetti(){
+  if (RM) return;
   var C = $("confetti"), cx = C.getContext("2d");
-  C.width = innerWidth; C.height = innerHeight;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  C.width = Math.round(innerWidth * dpr); C.height = Math.round(innerHeight * dpr);
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   var colors = ["#ff6ec7","#7c6bff","#41d7ff","#ffd76f","#4ade80","#ff8a5c","#ffffff"];
   var parts = [];
   for (var i = 0; i < 150; i++){
@@ -648,7 +680,6 @@ function startConfetti(){
       a: 1
     });
   }
-  confettiOn = true;
   var end = performance.now() + 5200;
   function frame(t){
     cx.clearRect(0, 0, C.width, C.height);
@@ -669,7 +700,7 @@ function startConfetti(){
       }
     }
     if (alive && t < end) requestAnimationFrame(frame);
-    else { cx.clearRect(0, 0, C.width, C.height); confettiOn = false; }
+    else { cx.clearRect(0, 0, C.width, C.height); }
   }
   requestAnimationFrame(frame);
 }
@@ -677,31 +708,35 @@ function startConfetti(){
 /* ---------- 星空背景 ---------- */
 var bg = $("bg"), bx = bg.getContext("2d");
 var stars = [], shoot = null;
-function sizeBg(){ bg.width = innerWidth; bg.height = innerHeight; }
+var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+var bgPaused = false;
+function sizeBg(){
+  bg.width = Math.round(innerWidth * DPR);
+  bg.height = Math.round(innerHeight * DPR);
+}
 function initStars(){
   stars = [];
-  for (var i = 0; i < 90; i++){
+  for (var i = 0; i < 55; i++){
     stars.push({
-      x: Math.random() * bg.width,
-      y: Math.random() * bg.height,
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
       r: Math.random() * 1.4 + .3,
       s: Math.random() * .5 + .2,
       ph: Math.random() * Math.PI * 2
     });
   }
 }
-function frameBg(t){
-  bx.clearRect(0, 0, bg.width, bg.height);
+function drawStars(t){
+  bx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bx.clearRect(0, 0, innerWidth, innerHeight);
+  var tt = t || 0;
   for (var i = 0; i < stars.length; i++){
     var s = stars[i];
-    var a = .35 + .35 * Math.sin(t * .001 * s.s * 2 + s.ph);
+    var a = .35 + .35 * Math.sin(tt * .001 * s.s * 2 + s.ph);
     bx.beginPath();
     bx.arc(s.x, s.y, s.r, 0, 7);
-    bx.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")";
+    bx.fillStyle = "rgba(255,255,255," + a + ")";
     bx.fill();
-  }
-  if (!shoot && Math.random() < .004){
-    shoot = { x: Math.random() * bg.width * .8 + bg.width * .1, y: Math.random() * bg.height * .35, life: 0 };
   }
   if (shoot){
     shoot.life++;
@@ -716,12 +751,23 @@ function frameBg(t){
     bx.stroke();
     if (shoot.life > 55) shoot = null;
   }
+}
+function frameBg(t){
+  if (bgPaused) return;
+  drawStars(t);
+  if (!shoot && Math.random() < .004){
+    shoot = { x: Math.random() * innerWidth * .8 + innerWidth * .1, y: Math.random() * innerHeight * .35, life: 0 };
+  }
   requestAnimationFrame(frameBg);
 }
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden){ bgPaused = true; }
+  else if (bgPaused){ bgPaused = false; requestAnimationFrame(frameBg); }
+});
 sizeBg();
 initStars();
-requestAnimationFrame(frameBg);
-addEventListener("resize", function(){ sizeBg(); initStars(); });
+if (RM){ drawStars(0); } else { requestAnimationFrame(frameBg); }
+addEventListener("resize", function(){ sizeBg(); });
 
 /* ---------- 调试入口（?stage=...&snap=1） ---------- */
 if (DBG){
@@ -746,6 +792,7 @@ if (DBG){
     if (DBG === "q2b"){
       rangesEl.classList.add("out", "hidden");
       agesEl.classList.remove("hidden", "out");
+      $("q2-wrap").classList.add("ages-mode");
     }
   }
 }
