@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="给你的专属网页 · 致敬我好兄弟">
+<title>给你的专属网页 · 致敬好兄弟</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{background:#0a0d22;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;
+  color:#f2f0ff;
+  min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:22px 0 calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(1100px 750px at 50% -12%,rgba(90,72,255,.30),transparent 62%),
+    radial-gradient(900px 700px at 105% 108%,rgba(255,88,190,.17),transparent 62%),
+    radial-gradient(800px 600px at -10% 90%,rgba(46,180,255,.13),transparent 62%),
+    #0a0d22;
+  overflow-x:hidden;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;
+}
+input,textarea{user-select:text;-webkit-user-select:text;}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#confetti{position:fixed;inset:0;z-index:60;pointer-events:none;}
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;mix-blend-mode:screen;animation:float 18s ease-in-out infinite alternate;}
+.b1{width:46vmax;height:46vmax;background:radial-gradient(circle,#7c6bff,transparent 65%);top:-18vmax;left:-14vmax;}
+.b2{width:40vmax;height:40vmax;background:radial-gradient(circle,#ff6ec7,transparent 65%);bottom:-16vmax;right:-12vmax;animation-delay:-6s;}
+.b3{width:34vmax;height:34vmax;background:radial-gradient(circle,#41d7ff,transparent 65%);top:38%;left:56%;opacity:.32;animation-delay:-12s;}
+@keyframes float{from{transform:translate(0,0) scale(1);}to{transform:translate(6vmax,4vmax) scale(1.15);}}
+
+.stage{position:relative;z-index:1;width:min(92vw,420px);}
+.progress{display:flex;gap:6px;justify-content:center;margin-bottom:14px;transition:opacity .3s;}
+.progress i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);transition:all .35s;}
+.progress i.on{width:26px;background:linear-gradient(90deg,#8f7bff,#ff7ec7);box-shadow:0 0 14px rgba(158,124,255,.75);}
+
+.card{
+  position:relative;
+  background:rgba(255,255,255,.055);
+  border-radius:26px;
+  padding:26px 20px 24px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 24px 70px rgba(0,0,0,.5);
+}
+.card::before{
+  content:"";position:absolute;inset:-2px;z-index:-1;border-radius:28px;padding:2px;
+  background:conic-gradient(from var(--a,0deg),rgba(255,255,255,.35),rgba(139,114,255,.9),rgba(255,110,199,.9),rgba(65,215,255,.7),rgba(255,255,255,.35));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  animation:spinA 9s linear infinite;
+}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false;}
+@keyframes spinA{to{--a:360deg;}}
+.card.shake{animation:shake .45s;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+.card.rage{animation:rageShake .5s 3;}
+@keyframes rageShake{0%,100%{transform:translate(0,0);}25%{transform:translate(-8px,3px);}50%{transform:translate(8px,-3px);}75%{transform:translate(-5px,-3px);}}
+
+.card-head{text-align:center;margin-bottom:18px;}
+.tag{display:inline-block;font-size:12px;letter-spacing:.14em;color:rgba(255,255,255,.78);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:6px 16px;border-radius:99px;}
+
+.screen{display:none;}
+.screen.active{display:block;animation:screenIn .5s cubic-bezier(.2,.9,.28,1.2) both;}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+.fade{animation:fadeUp .55s cubic-bezier(.2,.8,.3,1.1) both;animation-delay:calc(var(--i,0)*90ms);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* 开场 */
+.big-emoji{text-align:center;font-size:64px;margin-bottom:10px;animation:floatY 3s ease-in-out infinite;}
+@keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+.title{text-align:center;font-size:35px;font-weight:900;line-height:1.28;letter-spacing:.04em;background:linear-gradient(92deg,#ffd76f 5%,#ff8fc7 45%,#8f9dff 90%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.sub-title{text-align:center;margin-top:12px;font-size:14px;letter-spacing:.2em;color:rgba(255,255,255,.72);}
+.note{text-align:center;margin-top:18px;font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.5);}
+.tiny{text-align:center;margin-top:12px;font-size:11.5px;color:rgba(255,255,255,.35);}
+
+/* 对话框 */
+.bubble{display:flex;gap:10px;align-items:flex-start;}
+.avatar{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#8f7bff,#ff6ec7);box-shadow:0 6px 18px rgba(143,123,255,.45);}
+.q-body{flex:1;min-width:0;}
+.q-who{font-size:11px;color:rgba(255,255,255,.5);margin:2px 0 6px 6px;}
+.q-text{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px 18px 18px 18px;padding:14px 16px;font-size:16.5px;line-height:1.75;min-height:84px;word-break:break-word;}
+.caret{display:inline-block;width:2px;height:1.05em;background:#a99dff;margin-left:2px;vertical-align:-.15em;animation:blink 1s steps(1) infinite;}
+@keyframes blink{50%{opacity:0;}}
+.stage-tip{margin-top:14px;font-size:13px;color:rgba(255,255,255,.55);text-align:center;}
+
+/* 选项 */
+.opts{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opts.one{grid-template-columns:1fr;}
+.opt{
+  appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.14);
+  background:rgba(255,255,255,.07);color:#f2f0ff;font:inherit;font-size:16px;
+  padding:15px 10px;border-radius:16px;cursor:pointer;
+  transition:transform .12s,background .2s,border-color .2s;position:relative;
+}
+.opt:active{transform:scale(.95);}
+.opt.correct{background:linear-gradient(135deg,#23b26b,#17a05a);border-color:rgba(126,240,176,.8);box-shadow:0 8px 24px rgba(35,178,107,.4);animation:pop .35s;}
+.opt.correct::after{content:" ✓";}
+.opt.wrong{border-color:#ff5d7a;background:rgba(255,93,122,.16);animation:shakeX .45s;}
+@keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.06);}100%{transform:scale(1);}}
+@keyframes shakeX{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}50%{transform:translateX(6px);}75%{transform:translateX(-4px);}}
+
+.btn-primary{
+  appearance:none;border:none;margin-top:24px;width:100%;padding:16px;font:inherit;
+  font-size:17px;font-weight:800;letter-spacing:.08em;color:#fff;border-radius:99px;cursor:pointer;
+  background:linear-gradient(90deg,#7c5cff,#b04dff 45%,#ff5ec7);
+  box-shadow:0 10px 30px rgba(150,80,255,.45),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .12s,filter .2s;
+}
+.btn-primary:active{transform:scale(.96);filter:brightness(1.12);}
+.btn-ghost{
+  appearance:none;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);
+  color:#f2f0ff;font:inherit;font-size:15px;font-weight:700;padding:13px 30px;border-radius:99px;
+  cursor:pointer;width:100%;transition:transform .12s,background .2s;
+}
+.btn-ghost:active{transform:scale(.96);background:rgba(255,255,255,.14);}
+
+/* 第2题 两段式 */
+.q2-wrap{position:relative;min-height:300px;margin-top:18px;}
+.sub{position:absolute;top:0;left:0;width:100%;transition:opacity .32s,transform .32s;}
+.sub.hidden{display:none;}
+.sub.out{opacity:0;transform:translateY(-10px) scale(.97);pointer-events:none;}
+.ranges{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.ages .opt{padding:13px 4px;font-size:14px;}
+
+/* 第3题 搜索 */
+.search-box{position:relative;margin-top:18px;}
+.search-box input{
+  width:100%;font:inherit;font-size:16px;color:#f2f0ff;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px 14px 42px;
+  outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;
+}
+.search-box input:focus{border-color:rgba(143,123,255,.9);box-shadow:0 0 0 3px rgba(143,123,255,.22);}
+.search-box input::placeholder{color:rgba(255,255,255,.35);}
+.search-box .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.6;pointer-events:none;}
+.school-count{margin:10px 4px 6px;font-size:12px;color:rgba(255,255,255,.45);}
+.school-list{
+  max-height:min(38vh,270px);overflow-y:auto;border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;background:rgba(255,255,255,.04);
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.school{display:block;width:100%;text-align:left;appearance:none;-webkit-appearance:none;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.07);color:#f2f0ff;font:inherit;font-size:15px;padding:13px 14px;cursor:pointer;transition:background .15s;}
+.school:last-child{border-bottom:none;}
+.school:active{background:rgba(255,255,255,.08);}
+.school mark{background:none;color:#7de3ff;font-weight:700;}
+.school.correct{background:linear-gradient(135deg,#23b26b,#17a05a);}
+.school.wrong{background:rgba(255,93,122,.18);animation:shakeX .45s;}
+.school-empty{padding:22px 14px;text-align:center;color:rgba(255,255,255,.5);font-size:14px;}
+
+/* 结局：祝福 */
+.h2{text-align:center;font-size:24px;font-weight:900;margin-bottom:16px;background:linear-gradient(90deg,#ffd76f,#ff8fc7,#8f9dff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.letter .q-text{border-radius:18px;min-height:0;font-size:15.5px;line-height:1.9;}
+.stamp{
+  margin:18px auto 0;width:138px;padding:10px 6px;border:3px double #ff5d7a;color:#ff7d92;
+  font-weight:900;font-size:18px;letter-spacing:.18em;text-align:center;border-radius:12px;
+  transform:rotate(-8deg);opacity:0;
+}
+.stamp.show{opacity:1;animation:stampIn .5s cubic-bezier(.2,.9,.3,1.3) both;}
+@keyframes stampIn{0%{transform:rotate(-8deg) scale(2.4);opacity:0;}60%{transform:rotate(-8deg) scale(.92);opacity:1;}100%{transform:rotate(-8deg) scale(1);opacity:1;}}
+
+/* 结局：友尽 */
+.angry-emoji{text-align:center;font-size:60px;animation:angryBounce .5s infinite alternate;}
+@keyframes angryBounce{from{transform:translateY(0) rotate(-4deg);}to{transform:translateY(-10px) rotate(4deg);}}
+.angry-text{margin-top:16px;text-align:center;font-size:21px;font-weight:900;line-height:1.9;color:#ff5d7a;text-shadow:0 0 24px rgba(255,93,122,.55);min-height:4.2em;word-break:break-word;}
+.angry-sub{text-align:center;margin-top:10px;color:rgba(255,255,255,.45);font-size:13px;}
+
+.after{margin-top:20px;transition:opacity .5s,transform .5s;}
+.after.hide{opacity:0;transform:translateY(8px);pointer-events:none;}
+
+.toast{
+  position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:50%;z-index:80;
+  transform:translate(-50%,-190%);background:rgba(255,70,100,.95);color:#fff;
+  font-size:14.5px;font-weight:700;padding:11px 20px;border-radius:99px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+  max-width:86vw;text-align:center;pointer-events:none;
+}
+.toast.show{transform:translate(-50%,0);}
+.toast.ok{background:linear-gradient(135deg,#22b46a,#18a35b);}
+
+.foot{margin-top:16px;text-align:center;font-size:12px;color:rgba(255,255,255,.32);letter-spacing:.06em;}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="blobs" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div class="toast" id="toast" role="alert"></div>
+
+<main class="stage">
+  <div class="progress" id="progress" style="opacity:0"><i></i><i></i><i></i><i></i></div>
+  <div class="card" id="card">
+    <header class="card-head"><span class="tag">🧧 给你的专属网页</span></header>
+
+    <!-- 开场 -->
+    <section class="screen active" id="s-intro">
+      <div class="big-emoji fade" style="--i:0">🎁</div>
+      <h1 class="title fade" style="--i:1">给你的<br>专属网页</h1>
+      <p class="sub-title fade" style="--i:2">—— 致敬我好兄弟的专属网页 ——</p>
+      <p class="note fade" style="--i:3">🔒 本页面只给那一个人看<br>请先通过「好兄弟验证」</p>
+      <button class="btn-primary fade" style="--i:4" id="btn-skip" type="button">跳过 ⏭</button>
+      <p class="tiny fade" style="--i:5">点击「跳过」开始答题</p>
+    </section>
+
+    <!-- 第1题 -->
+    <section class="screen" id="s-q1">
+      <div class="bubble fade" style="--i:0">
+        <div class="avatar">🐰</div>
+        <div class="q-body">
+          <p class="q-who">你的好兄弟</p>
+          <div class="q-text" id="q1-text"></div>
+        </div>
+      </div>
+      <div class="opts" id="q1-opts">
+        <button class="opt fade" style="--i:1" data-v="一年级" type="button">一年级</button>
+        <button class="opt fade" style="--i:2" data-v="二年级" type="button">二年级</button>
+        <button class="opt fade" style="--i:3" data-v="三年级" type="button">三年级</button>
+        <button class="opt fade" style="--i:4" data-v="四年级" type="button">四年级</button>
+        <button class="opt fade" style="--i:5" data-v="五年级" type="button">五年级</button>
+        <button class="opt fade" style="--i:6" data-v="六年级" type="button">六年级</button>
+      </div>
+    </section>
+
+    <!-- 第2题 -->
+    <section class="screen" id="s-q2">
+      <div class="bubble fade" style="--i:0">
+        <div class="avatar">🐰</div>
+        <div class="q-body">
+          <p class="q-who">你的好兄弟</p>
+          <div class="q-text" id="q2-text"></div>
+        </div>
+      </div>
+      <p class="stage-tip fade" style="--i:1">先选年龄段，再选具体岁数 👇</p>
+      <div class="q2-wrap">
+        <div class="sub" id="q2-ranges"></div>
+        <div class="sub hidden out" id="q2-ages"></div>
+      </div>
+    </section>
+
+    <!-- 第3题 -->
+    <section class="screen" id="s-q3">
+      <div class="bubble fade" style="--i:0">
+        <div class="avatar">🐰</div>
+        <div class="q-body">
+          <p class="q-who">你的好兄弟</p>
+          <div class="q-text" id="q3-text"></div>
+        </div>
+      </div>
+      <div class="search-box fade" style="--i:1">
+        <span class="icon">🔍</span>
+        <input id="school-search" type="search" placeholder="搜索学校名字…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      </div>
+      <p class="school-count" id="school-count"></p>
+      <div class="school-list fade" style="--i:2" id="school-list"></div>
+    </section>
+
+    <!-- 第4题 -->
+    <section class="screen" id="s-q4">
+      <div class="bubble fade" style="--i:0">
+        <div class="avatar">🐰</div>
+        <div class="q-body">
+          <p class="q-who">你的好兄弟</p>
+          <div class="q-text" id="q4-text"></div>
+        </div>
+      </div>
+      <div class="opts one">
+        <button class="opt fade" style="--i:1" id="q4-yes" type="button">是！当然啦 🫶</button>
+        <button class="opt fade" style="--i:2" id="q4-no" type="button">不是了 😤</button>
+      </div>
+    </section>
+
+    <!-- 结局：祝福 -->
+    <section class="screen" id="s-yes">
+      <div class="big-emoji">🎉</div>
+      <h2 class="h2">验证通过！真·好兄弟</h2>
+      <div class="letter"><div class="q-text" id="bless"></div></div>
+      <div class="stamp" id="stamp">永远的好兄弟</div>
+      <div class="after hide" id="after-yes">
+        <button class="btn-ghost replay" type="button">↻ 再看一遍</button>
+      </div>
+    </section>
+
+    <!-- 结局：友尽 -->
+    <section class="screen" id="s-no">
+      <div class="angry-emoji">💢</div>
+      <div class="angry-text" id="angry"></div>
+      <p class="angry-sub">—— 已结束通话 📵 ——</p>
+      <div class="after hide" id="after-no">
+        <button class="btn-ghost replay" type="button">↻ 想清楚，再选一次！</button>
+      </div>
+    </section>
+  </div>
+  <p class="foot">Made with ❤️ by 你的好兄弟</p>
+</main>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+"use strict";
+
+/* ==================== 可自定义区 ==================== */
+// 你的生日（用于自动计算正确年龄）
+var BIRTH = new Date(2011, 7, 24);          // 2011年8月24日
+// 初中学校（第3题唯一正确答案）
+var RIGHT_SCHOOL = "南阳市第十八完全学校";
+// 各题文案
+var Q1 = "第一题：我们是什么时候认识的？\n（只有真·好兄弟答得上来 😎）";
+var Q2 = "第二题：请问我今年几岁？\n🤫 提示：我属兔，8 月 24 日生日";
+var Q3 = "第三题：我们初中在哪里上的？\n🔍 可以在下面搜索学校名字";
+var Q4 = "最后一题：我们现在还是朋友吗？\n（想清楚再回答 😏）";
+// 选「是」的祝福语
+var BLESS = "哈哈哈，我就知道！\n你小子，肯定会选「是」。\n\n从三年级认识你的那天起，咱俩就没散过场：一起上学、一起疯跑、一起在南阳市第十八完全学校的走廊里傻笑。\n\n兄弟，不管以后各自去往哪座城市，变成什么样的大人，你永远是我心里一起长大的那个家伙。\n\n愿你前程似锦、平安喜乐，\n愿你永远是笑得最大声的少年。\n\n有事儿，随时喊我，我永远在。\n\n—— 敬我们！🍻";
+// 选「不是」的话（后果自负 😤）
+var ANGRY = "我丢你老母！我操你啊！你个傻屌，滚蛋！";
+// 南阳市中学列表（含全部完全学校，第3题选项）
+var SCHOOLS = [
+  "南阳市第一完全学校","南阳市第二完全学校","南阳市第三完全学校","南阳市第四完全学校",
+  "南阳市第五完全学校","南阳市第六完全学校","南阳市第七完全学校","南阳市第八完全学校",
+  "南阳市第九完全学校","南阳市第十完全学校","南阳市第十一完全学校","南阳市第十二完全学校",
+  "南阳市第十三完全学校","南阳市第十四完全学校","南阳市第十五完全学校","南阳市第十六完全学校",
+  "南阳市第十七完全学校","南阳市第十八完全学校","南阳市第十九完全学校","南阳市第二十完全学校",
+  "南阳市第一中学","南阳市第二中学","南阳市第三中学","南阳市第四中学","南阳市第五中学",
+  "南阳市第六中学","南阳市第七中学","南阳市第八中学","南阳市第九中学","南阳市第十一中学",
+  "南阳市第十二中学","南阳市第十三中学","南阳市第十四中学","南阳市第十七中学","南阳市第十九中学",
+  "南阳市第二十一中学","南阳市第二十二中学","南阳市第二十六中学","南阳市第二十八中学",
+  "南阳市实验中学","南阳市书院中学","南阳市开元国际学校"
+];
+/* ==================== 可自定义区结束 ==================== */
+
+var P = new URLSearchParams(location.search);
+var SNAP = P.has("snap");          // 截图/调试模式：动画瞬时完成
+var DBG = P.get("stage");          // 调试：直接跳到某一屏
+
+// 自动计算年龄
+var now = new Date();
+var AGE = now.getFullYear() - BIRTH.getFullYear();
+var m = now.getMonth() - BIRTH.getMonth();
+if (m < 0 || (m === 0 && now.getDate() < BIRTH.getDate())) AGE--;
+var RANGE_INDEX = Math.min(9, AGE === 0 ? 0 : Math.floor((AGE - 1) / 10));
+var RANGE_START = RANGE_INDEX * 10 + (RANGE_INDEX === 0 ? 0 : 1);
+var RANGE_END = RANGE_START + 9;
+
+function $(id){ return document.getElementById(id); }
+var card = $("card"), toastEl = $("toast"), progress = $("progress");
+var rangesEl = $("q2-ranges"), agesEl = $("q2-ages");
+var listEl = $("school-list"), inputEl = $("school-search"), countEl = $("school-count");
+var busy = false;
+var PROG = { "s-q1":1, "s-q2":2, "s-q3":3, "s-q4":4 };
+
+/* ---------- 音效 ---------- */
+var AC = null;
+function beep(ok){
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    var t = AC.currentTime;
+    if (ok){
+      [[523.25,0],[659.25,.09],[783.99,.18]].forEach(function(pair){
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = "sine"; o.frequency.value = pair[0];
+        g.gain.setValueAtTime(.0001, t + pair[1]);
+        g.gain.exponentialRampToValueAtTime(.16, t + pair[1] + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, t + pair[1] + .5);
+        o.connect(g); g.connect(AC.destination);
+        o.start(t + pair[1]); o.stop(t + pair[1] + .55);
+      });
+    } else {
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(220, t);
+      o.frequency.exponentialRampToValueAtTime(140, t + .25);
+      g.gain.setValueAtTime(.07, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+      o.connect(g); g.connect(AC.destination);
+      o.start(t); o.stop(t + .32);
+    }
+  }catch(e){}
+}
+
+/* ---------- 提示条 ---------- */
+var toastTimer = null;
+function toast(msg, kind){
+  toastEl.textContent = msg;
+  toastEl.className = "toast show" + (kind === "ok" ? " ok" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 1900);
+}
+
+/* ---------- 打字机 ---------- */
+function typeInto(el, text, done){
+  if (SNAP){
+    el.innerHTML = "";
+    var lines = text.split("\n");
+    for (var i = 0; i < lines.length; i++){
+      var s = document.createElement("span");
+      s.textContent = lines[i];
+      el.appendChild(s);
+      if (i < lines.length - 1) el.appendChild(document.createElement("br"));
+    }
+    if (done) done();
+    return;
+  }
+  el.innerHTML = "";
+  var caret = document.createElement("i");
+  caret.className = "caret";
+  el.appendChild(caret);
+  var parts = text.split("\n"), li = 0, ci = 0, node = null;
+  function step(){
+    if (li >= parts.length){ caret.remove(); if (done) done(); return; }
+    if (!node){ node = document.createElement("span"); el.insertBefore(node, caret); }
+    if (ci < parts[li].length){
+      node.textContent += parts[li].charAt(ci); ci++;
+      setTimeout(step, 27);
+    } else {
+      li++; ci = 0; node = null;
+      el.insertBefore(document.createElement("br"), caret);
+      setTimeout(step, 70);
+    }
+  }
+  step();
+}
+
+/* ---------- 切屏 ---------- */
+function go(id, after){
+  var all = document.querySelectorAll(".screen");
+  for (var i = 0; i < all.length; i++) all[i].classList.remove("active");
+  $(id).classList.add("active");
+  card.classList.remove("shake", "rage");
+  var p = PROG[id] || 0;
+  progress.style.opacity = p ? "1" : "0";
+  var dots = progress.children;
+  for (var j = 0; j < dots.length; j++) dots[j].classList.toggle("on", p > 0 && j < p);
+  if (id === "s-q1") typeInto($("q1-text"), Q1);
+  if (id === "s-q2") typeInto($("q2-text"), Q2);
+  if (id === "s-q3") typeInto($("q3-text"), Q3);
+  if (id === "s-q4") typeInto($("q4-text"), Q4);
+  window.scrollTo({ top: 0 });
+  if (after) after();
+}
+
+/* ---------- 对错反馈 ---------- */
+function correctOpt(btn, next, onDone){
+  if (busy) return;
+  busy = true;
+  beep(true);
+  btn.classList.add("correct");
+  toast("答对啦！🎉", "ok");
+  setTimeout(function(){
+    go(next);
+    busy = false;
+    if (onDone) onDone();
+  }, 780);
+}
+function wrongOpt(btn){
+  beep(false);
+  btn.classList.add("wrong");
+  card.classList.add("shake");
+  toast("不对哟，请重新选择其他选项！", "err");
+  setTimeout(function(){
+    btn.classList.remove("wrong");
+    card.classList.remove("shake");
+  }, 520);
+}
+
+/* ---------- 第1题 ---------- */
+var q1Btns = document.querySelectorAll("#q1-opts .opt");
+for (var i1 = 0; i1 < q1Btns.length; i1++){
+  q1Btns[i1].onclick = function(){
+    if (busy) return;
+    if (this.dataset.v === "三年级") correctOpt(this, "s-q2");
+    else wrongOpt(this);
+  };
+}
+
+/* ---------- 第2题：两段式年龄 ---------- */
+(function buildQ2(){
+  for (var r = 0; r < 10; r++){
+    var s = r * 10 + (r === 0 ? 0 : 1), e = r === 0 ? 10 : s + 9;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt fade";
+    b.style.setProperty("--i", r % 6);
+    b.textContent = s + " ~ " + e + " 岁";
+    (function(rr){
+      b.onclick = function(){
+        if (busy) return;
+        if (rr === RANGE_INDEX){
+          busy = true;
+          beep(true);
+          b.classList.add("correct");
+          toast("没错，就是这个段位 😏", "ok");
+          setTimeout(function(){
+            rangesEl.classList.add("out");
+            setTimeout(function(){
+              rangesEl.classList.add("hidden");
+              agesEl.classList.remove("hidden");
+              requestAnimationFrame(function(){
+                requestAnimationFrame(function(){
+                  agesEl.classList.remove("out");
+                  busy = false;
+                });
+              });
+            }, 340);
+          }, 560);
+        } else {
+          wrongOpt(b);
+        }
+      };
+    })(r);
+    rangesEl.appendChild(b);
+  }
+  for (var a = RANGE_START; a <= RANGE_END; a++){
+    var ab = document.createElement("button");
+    ab.type = "button";
+    ab.className = "opt fade";
+    ab.style.setProperty("--i", a - RANGE_START);
+    ab.textContent = a + "岁";
+    (function(aa){
+      ab.onclick = function(){
+        if (busy) return;
+        if (aa === AGE) correctOpt(ab, "s-q3");
+        else wrongOpt(ab);
+      };
+    })(a);
+    agesEl.appendChild(ab);
+  }
+})();
+
+/* ---------- 第3题：学校搜索 ---------- */
+function esc(s){
+  return s.replace(/[&<>"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function renderSchools(){
+  var kw = inputEl.value.trim();
+  var filtered = kw ? SCHOOLS.filter(function(s){ return s.indexOf(kw) !== -1; }) : SCHOOLS;
+  countEl.textContent = "南阳市中学 · 共 " + filtered.length + " 所";
+  listEl.innerHTML = "";
+  if (!filtered.length){
+    var d = document.createElement("div");
+    d.className = "school-empty";
+    d.textContent = "没找到这所学校哦 🤔";
+    listEl.appendChild(d);
+    return;
+  }
+  filtered.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "school";
+    if (kw){
+      var i = s.indexOf(kw);
+      b.innerHTML = esc(s.slice(0, i)) + "<mark>" + esc(kw) + "</mark>" + esc(s.slice(i + kw.length));
+    } else {
+      b.textContent = s;
+    }
+    b.onclick = function(){
+      if (busy) return;
+      if (s === RIGHT_SCHOOL) correctOpt(b, "s-q4");
+      else wrongOpt(b);
+    };
+    listEl.appendChild(b);
+  });
+}
+inputEl.oninput = renderSchools;
+renderSchools();
+
+/* ---------- 第4题 ---------- */
+$("q4-yes").onclick = function(){
+  if (busy) return;
+  busy = true;
+  beep(true);
+  this.classList.add("correct");
+  toast("好耶！就知道你是我兄弟 🫶", "ok");
+  setTimeout(function(){
+    startConfetti();
+    go("s-yes");
+    busy = false;
+    typeInto($("bless"), BLESS, function(){
+      $("stamp").classList.add("show");
+      $("after-yes").classList.remove("hide");
+    });
+  }, 700);
+};
+$("q4-no").onclick = function(){
+  if (busy) return;
+  busy = true;
+  beep(false);
+  this.classList.add("wrong");
+  toast("……你确定？再想想！", "err");
+  setTimeout(function(){
+    go("s-no");
+    card.classList.add("rage");
+    busy = false;
+    typeInto($("angry"), ANGRY, function(){
+      $("after-no").classList.remove("hide");
+    });
+  }, 650);
+};
+
+/* ---------- 开场按钮 ---------- */
+$("btn-skip").onclick = function(){
+  if (busy) return;
+  beep(true);
+  go("s-q1");
+};
+
+/* ---------- 重玩 ---------- */
+var replays = document.querySelectorAll(".replay");
+for (var i2 = 0; i2 < replays.length; i2++){
+  replays[i2].onclick = function(){
+    var u = new URL(location.href);
+    u.search = ""; u.hash = "";
+    location.replace(u.toString());
+  };
+}
+
+/* ---------- 彩带 ---------- */
+var confettiOn = false;
+function startConfetti(){
+  var C = $("confetti"), cx = C.getContext("2d");
+  C.width = innerWidth; C.height = innerHeight;
+  var colors = ["#ff6ec7","#7c6bff","#41d7ff","#ffd76f","#4ade80","#ff8a5c","#ffffff"];
+  var parts = [];
+  for (var i = 0; i < 150; i++){
+    parts.push({
+      x: Math.random() * C.width,
+      y: -20 - Math.random() * C.height * .5,
+      w: 6 + Math.random() * 6,
+      h: 10 + Math.random() * 8,
+      c: colors[i % colors.length],
+      vy: 2 + Math.random() * 3,
+      vx: (Math.random() - .5) * 2,
+      r: Math.random() * Math.PI,
+      vr: (Math.random() - .5) * .2,
+      a: 1
+    });
+  }
+  confettiOn = true;
+  var end = performance.now() + 5200;
+  function frame(t){
+    cx.clearRect(0, 0, C.width, C.height);
+    var alive = false;
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      if (p.y < C.height + 30 && p.a > 0){
+        alive = true;
+        p.y += p.vy; p.x += p.vx + Math.sin(p.r) * .6; p.r += p.vr;
+        cx.save();
+        cx.translate(p.x, p.y);
+        cx.rotate(p.r);
+        cx.fillStyle = p.c;
+        cx.globalAlpha = Math.max(0, p.a);
+        cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cx.restore();
+        if (p.y > C.height * .75) p.a -= .01;
+      }
+    }
+    if (alive && t < end) requestAnimationFrame(frame);
+    else { cx.clearRect(0, 0, C.width, C.height); confettiOn = false; }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 星空背景 ---------- */
+var bg = $("bg"), bx = bg.getContext("2d");
+var stars = [], shoot = null;
+function sizeBg(){ bg.width = innerWidth; bg.height = innerHeight; }
+function initStars(){
+  stars = [];
+  for (var i = 0; i < 90; i++){
+    stars.push({
+      x: Math.random() * bg.width,
+      y: Math.random() * bg.height,
+      r: Math.random() * 1.4 + .3,
+      s: Math.random() * .5 + .2,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+}
+function frameBg(t){
+  bx.clearRect(0, 0, bg.width, bg.height);
+  for (var i = 0; i < stars.length; i++){
+    var s = stars[i];
+    var a = .35 + .35 * Math.sin(t * .001 * s.s * 2 + s.ph);
+    bx.beginPath();
+    bx.arc(s.x, s.y, s.r, 0, 7);
+    bx.fillStyle = "rgba(255,255,255," + a.toFixed(2) + ")";
+    bx.fill();
+  }
+  if (!shoot && Math.random() < .004){
+    shoot = { x: Math.random() * bg.width * .8 + bg.width * .1, y: Math.random() * bg.height * .35, life: 0 };
+  }
+  if (shoot){
+    shoot.life++;
+    var g = bx.createLinearGradient(shoot.x, shoot.y, shoot.x - 130, shoot.y - 45);
+    g.addColorStop(0, "rgba(255,255,255,.9)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    bx.strokeStyle = g;
+    bx.lineWidth = 1.5;
+    bx.beginPath();
+    bx.moveTo(shoot.x, shoot.y);
+    bx.lineTo(shoot.x - 130, shoot.y - 45);
+    bx.stroke();
+    if (shoot.life > 55) shoot = null;
+  }
+  requestAnimationFrame(frameBg);
+}
+sizeBg();
+initStars();
+requestAnimationFrame(frameBg);
+addEventListener("resize", function(){ sizeBg(); initStars(); });
+
+/* ---------- 调试入口（?stage=...&snap=1） ---------- */
+if (DBG){
+  var map = { "intro":"s-intro", "q1":"s-q1", "q2":"s-q2", "q2b":"s-q2", "q3":"s-q3", "q4":"s-q4", "yes":"s-yes", "no":"s-no" };
+  var target = map[DBG];
+  if (target){
+    if (target === "s-q1" || target === "s-q2" || target === "s-q3" || target === "s-q4"){
+      go(target);
+    } else if (target === "s-yes"){
+      go("s-yes");
+      startConfetti();
+      typeInto($("bless"), BLESS, function(){
+        $("stamp").classList.add("show");
+        $("after-yes").classList.remove("hide");
+      });
+    } else if (target === "s-no"){
+      go("s-no");
+      typeInto($("angry"), ANGRY, function(){
+        $("after-no").classList.remove("hide");
+      });
+    }
+    if (DBG === "q2b"){
+      rangesEl.classList.add("out", "hidden");
+      agesEl.classList.remove("hidden", "out");
+    }
+  }
+}
+})();
+</script>
+</body>
+</html>
